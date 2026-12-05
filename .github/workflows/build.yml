@@ -1,0 +1,21 @@
+name: Build plugin
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -B build -G Xcode
+          cmake --build build --config Release
+      - name: Sign
+        run: codesign --force --deep --sign - "build/SongCommenter_artefacts/Release/AU/Song Commenter.component"
+      - name: Package
+        run: ditto -c -k --keepParent "build/SongCommenter_artefacts/Release/AU/Song Commenter.component" SongCommenter-AU.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SongCommenter-AU
+          path: SongCommenter-AU.zip
